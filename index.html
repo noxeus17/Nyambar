@@ -1,225 +1,92 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pancing Samudra</title>
-<meta name="claude:search" content="Game mancing RNG 3D di web. Jalan di tiga pulau, mancing di tepi pantai, beli dan ganti joran di toko, kumpulkan ikan sampai tingkat Secret dengan animasi laser. Ada peta, mode auto, musik dan efek suara.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FISH IT! — Ocean RNG</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#123;font:14px ui-rounded,system-ui,sans-serif;color:#0d3340}
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
-#game{position:relative;height:100%;overflow:hidden;touch-action:none}
-canvas{display:block}
-button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 12px;background:#fff;color:#0d3340;cursor:pointer}
-button:disabled{opacity:.5}
-#top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-#info{flex:1;color:#fff;font-weight:800;text-shadow:0 1px 3px #000}
-#msg{position:absolute;left:8px;right:8px;bottom:170px;text-align:center;color:#fff;font-weight:800;text-shadow:0 1px 4px #000;pointer-events:none}
-#joy{position:absolute;left:16px;bottom:24px;width:120px;height:120px;border-radius:50%;background:#fff4;border:2px solid #fff8;touch-action:none}
-#knob{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:#fff;pointer-events:none}
-#btns{position:absolute;right:16px;bottom:24px;display:flex;flex-direction:column;gap:8px;width:150px}
-#act{background:#ff6b4a;padding:18px;font-size:18px}
-#auto.on{background:#27c48f}
-#bar{position:absolute;left:20%;right:20%;bottom:205px;height:14px;background:#0008;border-radius:9px;overflow:hidden;display:none}
-#fill{height:100%;background:#ffb020}
-#bang{position:absolute;transform:translate(-50%,-100%);text-align:center;font-weight:900;text-shadow:0 0 4px #000,0 2px 3px #000;pointer-events:none;display:none}
-#bang b{display:block;font-size:54px;line-height:1}
-#panel{position:absolute;inset:56px 12px 12px;background:#eefaf8f5;border-radius:18px;padding:14px;overflow:auto;display:none;touch-action:pan-y}
-#panel h2{margin:0 0 10px}
-.it{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:10px;margin:6px 0}
+:root{--glass:rgba(8,20,35,.78);--line:rgba(180,225,255,.25);--gold:#ffd66b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061a2b;color:#fff;font-family:Inter,system-ui,Segoe UI,sans-serif}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}.panel{pointer-events:auto;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);border-radius:15px;box-shadow:0 10px 35px #00101d66}
+#top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.brand{padding:10px 14px;font-weight:900;letter-spacing:1.5px;color:#9ee9ff}.stats{padding:9px 13px;font-size:13px;line-height:1.6}.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+button{border:1px solid #ffffff33;background:linear-gradient(180deg,#23668b,#123b5c);color:white;border-radius:11px;padding:10px 13px;font-weight:750;cursor:pointer;box-shadow:0 3px 0 #071c30;touch-action:manipulation}button:active{transform:translateY(2px);box-shadow:none}button.gold{background:linear-gradient(180deg,#f5c75c,#b87924);color:#241704}button.ghost{background:#10283c}
+#bottom{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:9px;align-items:end;pointer-events:auto}
+#fishBtn{font-size:16px;padding:15px 24px;min-width:145px;border-radius:16px}
+#hint{position:absolute;bottom:86px;left:50%;transform:translateX(-50%);font-size:12px;color:#d6efff;text-shadow:0 2px 5px #000;white-space:nowrap}
+#notice{position:absolute;top:23%;left:50%;transform:translate(-50%,-10px);opacity:0;text-align:center;font-weight:1000;font-size:clamp(20px,4vw,38px);text-shadow:0 3px 12px #000;transition:.25s;pointer-events:none}
+#notice.show{opacity:1;transform:translate(-50%,0)}#notice small{display:block;font-size:13px;letter-spacing:3px}
+#modal{display:none;position:absolute;inset:0;background:#03101acc;align-items:center;justify-content:center;padding:18px;pointer-events:auto}
+#modal.open{display:flex}.window{width:min(520px,100%);max-height:82vh;overflow:auto;padding:20px}.window h2{margin:0 0 7px;color:#9ee9ff}.window p{color:#c7ddeb;font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0}.tile{padding:12px;background:#ffffff0d;border:1px solid var(--line);border-radius:12px}.tile b{display:block;margin-bottom:5px}.tile small{color:#b9d1df}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.row button{flex:1}.bar{height:6px;background:#ffffff20;border-radius:8px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:#69dcff;width:0}
+#crosshair{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#fff8;box-shadow:0 0 8px #fff}
+#mobile{position:absolute;left:14px;bottom:18px;pointer-events:auto;display:none}
+#stick{width:105px;height:105px;border-radius:50%;background:#ffffff18;border:1px solid #ffffff44;position:relative;touch-action:none}
+#knob{position:absolute;width:42px;height:42px;border-radius:50%;background:#ffffff66;left:31px;top:31px}
+#toast{position:absolute;left:50%;top:13%;transform:translateX(-50%);background:#071b2be8;padding:10px 16px;border-radius:12px;border:1px solid #ffffff33;opacity:0;transition:.25s;white-space:nowrap}
+@media(max-width:700px){#mobile{display:block}.brand{font-size:12px}.stats{font-size:11px}.actions button{padding:8px;font-size:11px}#bottom{left:auto;right:12px;transform:none;bottom:18px;flex-direction:column;align-items:stretch}#fishBtn{min-width:120px}#hint{bottom:145px}}
 </style>
 </head>
 <body>
-<div id="game">
-<div id="top"><div id="info"></div><button id="bMap">Peta</button><button id="bBag">Tas</button><button id="bSnd">Suara: nyala</button></div>
-<div id="bang"></div><div id="bar"><div id="fill"></div></div><div id="msg" aria-live="polite">Jalan ke tepi pantai lalu tekan Lempar</div>
-<div id="joy" aria-label="Kendali jalan"><div id="knob"></div></div>
-<div id="btns"><button id="bShop" hidden>Masuk toko</button><button id="auto">Auto: mati</button><button id="act">Lempar</button></div>
-<div id="panel"></div>
+<div id="hud">
+ <div id="top"><div class="panel brand">🐟 FISH IT! <span style="font-size:10px;color:#fff">OCEAN RNG</span></div>
+ <div class="panel stats">🪙 <b id="coins">500</b> &nbsp; 🎣 <b id="rod">Basic Rod</b><br>📍 <b id="island">Starter Island</b> &nbsp; 🐠 <b id="caught">0</b> fish</div>
+ <div class="actions"><button class="ghost" onclick="openMenu('map')">🗺 Peta</button><button class="ghost" onclick="openMenu('shop')">🏪 Toko</button><button class="ghost" onclick="openMenu('settings')">⚙ Setting</button></div></div>
+ <div id="crosshair"></div><div id="notice"></div><div id="toast"></div>
+ <div id="hint">WASD untuk berjalan · Dekati air lalu tekan PANCING</div>
+ <div id="mobile"><div id="stick"><div id="knob"></div></div></div>
+ <div id="bottom"><button id="autoBtn" class="ghost" onclick="toggleAuto()">AUTO: OFF</button><button id="fishBtn" class="gold" onclick="cast()">🎣 PANCING</button><button class="ghost" onclick="testSecret()">✨ TEST SECRET</button></div>
+ <div id="modal"><div class="window panel"><h2 id="mTitle">Menu</h2><p id="mDesc"></p><div id="mContent"></div><div class="row"><button class="ghost" onclick="closeMenu()">Tutup</button></div></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-if(!window.THREE)$('msg').textContent='Mesin 3D gagal dimuat. Periksa internet lalu muat ulang.';
-// nama, warna, bobot, ketukan, harga
-const T=[['Common','#b8c4cc',60,4,5],['Uncommon','#4fd16a',25,6,15],['Rare','#3fa9ff',10,9,50],['Epic','#b066ff',3.5,12,180],['Legendary','#ffb020',1.1,16,700],['Mythic','#ff4d6d',.35,20,2500],['Secret','#00f0ff',.05,24,15000]];
-const ISL=[
-{name:'Pulau Kelapa',sky:0x7fd0f0,sea:0x1789a8,land:0xf0d28a,leaf:0x2fae5b,note:262,luck:1,fish:['Teri Perak','Kakap Lumut','Pari Safir','Belut Nebula','Arwana Surya','Naga Karang','Leviathan Kosmik']},
-{name:'Pulau Salju',sky:0xc5dcf5,sea:0x2a6292,land:0xf2f8ff,leaf:0x3c7f78,note:330,luck:1.3,fish:['Sarden Beku','Salmon Embun','Kod Kristal','Gurita Aurora','Narwhal Perak','Naga Gletser','Paus Hampa']},
-{name:'Pulau Lava',sky:0x4a2434,sea:0x5a1f3a,land:0x4a3b3b,leaf:0xff6a2a,note:196,luck:1.7,fish:['Nila Arang','Lele Bara','Kerapu Magma','Buntal Obsidian','Marlin Api','Naga Kawah','Phoenix Laut']}];
-const RODS=[['Joran Bambu',1,0,0xc9a05a],['Joran Serat',1.5,300,0x33cc66],['Joran Baja',2.2,2000,0xaab8c8],['Joran Bintang',3.5,10000,0xffc830],['Joran Samudra',6,50000,0x00e5ff]];
-let S={coin:0,rod:0,isl:0,col:{},own:null};
-try{Object.assign(S,JSON.parse(localStorage.getItem('pancing')||'{}'))}catch(e){}
-if(!S.own)S.own=RODS.map((r,i)=>i).filter(i=>i<=S.rod);
-const save=()=>{try{localStorage.setItem('pancing',JSON.stringify(S))}catch(e){}};
-
-/* suara */
-let ac,snd=true,beat=0;
-function tone(f,d=.15,type='sine',vol=.1,delay=0,to){
-  if(!ac||!snd)return;const s=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
-  o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);
-  g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d);
+if(!window.THREE){document.body.innerHTML='<div style="padding:30px;color:white">Three.js gagal dimuat. Periksa koneksi internet lalu buka ulang file ini.</div>'}
+else{
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x75c7e9);scene.fog=new THREE.Fog(0x75c7e9,35,115);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc7efff,0x31536a,1.5));const sun=new THREE.DirectionalLight(0xfff1cf,2.1);sun.position.set(-15,25,10);sun.castShadow=true;scene.add(sun);
+const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const water=new THREE.Mesh(new THREE.PlaneGeometry(240,240,32,32),new THREE.MeshStandardMaterial({color:0x168db8,roughness:.28,metalness:.12,transparent:true,opacity:.88}));water.rotation.x=-Math.PI/2;water.position.y=-.35;scene.add(water);
+const islands=[{name:'Starter Island',x:0,z:0,color:0x48a96b},{name:'Coral Island',x:52,z:-12,color:0x53b68a},{name:'Mystic Island',x:-48,z:-38,color:0x6a9a76}];let currentIsland=0;
+function island(x,z,c,scale=1){let base=new THREE.Mesh(new THREE.CylinderGeometry(13*scale,15*scale,2.8,48),mat(0x967b55));base.position.set(x,-1.7,z);base.receiveShadow=true;scene.add(base);let grass=new THREE.Mesh(new THREE.CylinderGeometry(13*scale,14*scale,.7,48),mat(c));grass.position.set(x,-.1,z);grass.receiveShadow=true;scene.add(grass);
+for(let i=0;i<13;i++){let a=i*2.4,r=(5+Math.random()*7)*scale;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,2.5,7),mat(0x765034));trunk.position.set(x+Math.cos(a)*r,1.2,z+Math.sin(a)*r);trunk.castShadow=true;scene.add(trunk);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.2,9,7),mat(i%2?0x218b59:0x319b65));crown.scale.set(1.2,1.5,1.2);crown.position.set(trunk.position.x,2.8,trunk.position.z);crown.castShadow=true;scene.add(crown)}
+for(let i=0;i<5;i++){let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.5+Math.random()*.5),mat(0x9ba8a5));rock.position.set(x+(Math.random()-.5)*18*scale,.4,z+(Math.random()-.5)*18*scale);scene.add(rock)}
 }
-function wake(){
-  if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();
-    setInterval(()=>{if(!snd||document.hidden)return;const k=[0,4,7,9,12,9,7,4,2,7,11,14,9,7,4,2],n=ISL[S.isl].note;
-      tone(n*2**(k[beat%16]/12),.35,'triangle',.035);if(beat%4===0)tone(n/2*(beat%16<8?1:1.122),1.1,'sine',.06);beat++},300)}
-  if(ac.state==='suspended')ac.resume();
+islands.forEach((v,i)=>island(v.x,v.z,v.color,i===0?1:.9));
+function building(x,z,color,label){let b=new THREE.Group();let body=new THREE.Mesh(new THREE.BoxGeometry(4,3,3),mat(color));body.position.y=1.5;b.add(body);let roof=new THREE.Mesh(new THREE.ConeGeometry(3.2,1.7,4),mat(0x75452f));roof.rotation.y=Math.PI/4;roof.position.y=3.8;b.add(roof);b.position.set(x,0,z);scene.add(b);const sign=new THREE.Mesh(new THREE.BoxGeometry(2.8,.7,.12),mat(0xf7d36d));sign.position.set(0,2.2,1.58);b.add(sign);return b}
+building(5,4,0x9b6841,'ROD');building(-5,3,0x5882a1,'JEFF');
+const player=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,4,8),mat(0x2675b9));torso.position.y=1.2;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),mat(0xf0bd91));head.position.y=2.05;player.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.39,12,8),mat(0x30251f));hair.scale.y=.45;hair.position.set(0,2.3,0);player.add(hair);player.position.set(0,0,8);scene.add(player);
+const rodMesh=new THREE.Group();let stick=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,2.2,8),mat(0x593b22));stick.rotation.z=-.8;stick.position.set(.65,1.8,-.1);rodMesh.add(stick);player.add(rodMesh);
+let coins=500,caught=0,rodLevel=0,auto=false,busy=false,parts=0,shipBuilt=false;const rods=[{name:'Basic Rod',price:0,luck:1},{name:'Bamboo Rod',price:350,luck:1.7},{name:'Crystal Rod',price:1200,luck:3.2},{name:'Celestial Rod',price:4000,luck:6}];
+const fish=[['Common',55,12,'#d9e7ed'],['Uncommon',25,25,'#73e6a5'],['Rare',12,65,'#68aaff'],['Epic',5,160,'#c68aff'],['Legendary',2.5,450,'#ffd36b'],['SECRET',.5,2500,'#ff4be4']];
+let odds=[55,25,12,5,2.5,.5];
+function update(){document.getElementById('coins').textContent=coins;document.getElementById('rod').textContent=rods[rodLevel].name;document.getElementById('island').textContent=islands[currentIsland].name;document.getElementById('caught').textContent=caught;document.getElementById('autoBtn').textContent='AUTO: '+(auto?'ON':'OFF')}
+function toast(s){let e=document.getElementById('toast');e.textContent=s;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1900)}
+function notice(s){let e=document.getElementById('notice');e.innerHTML=s;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2300)}
+function sound(freq=440,dur=.12,type='sine'){try{let c=window.ac|| (window.ac=new AudioContext()),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.07,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur)}catch(e){}}
+function laser(){let group=new THREE.Group();for(let i=0;i<8;i++){let beam=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,24,8),new THREE.MeshBasicMaterial({color:i%2?0xff39d7:0x72f7ff,transparent:true,opacity:.8}));beam.rotation.z=Math.PI/2;beam.rotation.y=i*Math.PI/4;beam.position.y=2;group.add(beam)}group.position.copy(player.position);group.position.y=0;scene.add(group);let t=0;let id=setInterval(()=>{t++;group.rotation.y+=.3;group.scale.setScalar(1+t*.08);group.children.forEach(x=>x.material.opacity*=.84);if(t>13){clearInterval(id);scene.remove(group)}},45)}
+function roll(){let total=odds.reduce((a,b)=>a+b,0),n=Math.random()*total;for(let i=0;i<fish.length;i++){n-=odds[i];if(n<=0)return fish[i]}return fish[0]}
+async function cast(test=false){if(busy)return;if(!test&&Math.hypot(player.position.x-islands[currentIsland].x,player.position.z-islands[currentIsland].z)>19){toast('Dekati tepi air untuk memancing!');return}busy=true;document.getElementById('fishBtn').textContent='⏳ MENUNGGU...';sound(330,.15);
+await new Promise(r=>setTimeout(r,1000+Math.random()*900));let f=test?fish[5]:roll();notice('❗ '+f[0]+'<small>IKAN TERDETEKSI!</small>');sound(580,.18,'triangle');
+await new Promise(r=>setTimeout(r,850));if(f[0]==='SECRET'){laser();sound(880,.6,'sawtooth');await new Promise(r=>setTimeout(r,850));}
+caught++;coins+=f[2];toast('Mendapat '+f[0]+' Fish · +'+f[2]+' koin');sound(660,.2);update();busy=false;document.getElementById('fishBtn').textContent='🎣 PANCING';if(auto&&!test)setTimeout(()=>cast(),700)}
+function testSecret(){cast(true)}
+function toggleAuto(){auto=!auto;update();toast(auto?'Auto fishing aktif':'Auto fishing mati');if(auto&&!busy)cast()}
+function openMenu(type){let title='',desc='',html='';
+if(type==='map'){title='Peta Kepulauan';desc='Pilih pulau untuk berpindah wilayah.';html='<div class="grid">'+islands.map((v,i)=>`<div class="tile"><b>🏝️ ${v.name}</b><small>${i===0?'Area pemula':i===1?'Ikan karang dan laut biru':'Wilayah misterius'}</small><div class="row"><button onclick="travel(${i})">Kunjungi</button></div></div>`).join('')+'</div>'}
+if(type==='shop'){title='Toko Pancing';desc='Beli rod untuk meningkatkan peluang ikan langka.';html='<div class="grid">'+rods.map((r,i)=>`<div class="tile"><b>🎣 ${r.name}</b><small>Luck x${r.luck} · ${r.price} koin</small><div class="row"><button ${i<=rodLevel?'disabled':''} onclick="buyRod(${i})">${i<=rodLevel?'Dimiliki':'Beli'}</button></div></div>`).join('')+'</div><div class="tile"><b>🚢 Tuan Jeff — Perakitan Kapal</b><small>Komponen kapal: '+parts+'/4</small><div class="bar"><i style="width:'+parts*25+'%"></i></div><div class="row"><button onclick="buyPart()">Beli suku cadang · 250 koin</button><button class="gold" onclick="buildShip()">Rakit kapal</button></div><small>Setelah 4 komponen lengkap, kapal bisa dirakit dan membuka perjalanan.</small></div>'}
+if(type==='settings'){title='Setting · Peluang';desc='Atur bobot RNG untuk sesi permainan ini. Total bobot dinormalisasi otomatis.';html='<div class="grid">'+fish.map((f,i)=>`<div class="tile"><b>${f[0]}</b><small>Bobot peluang</small><input type="number" min="0" max="100" step=".1" id="od${i}" value="${odds[i]}" style="width:100%;margin-top:8px;padding:8px;border-radius:7px;border:0;background:#dcecf5;color:#102536"></div>`).join('')+'</div><button onclick="saveOdds()">Simpan peluang</button>'}
+document.getElementById('mTitle').textContent=title;document.getElementById('mDesc').textContent=desc;document.getElementById('mContent').innerHTML=html;document.getElementById('modal').classList.add('open')}
+function closeMenu(){document.getElementById('modal').classList.remove('open')}
+function travel(i){if(i>0&&!shipBuilt){toast('Rakit kapal di toko Tuan Jeff dahulu!');return}currentIsland=i;player.position.set(islands[i].x,0,islands[i].z+8);closeMenu();update();toast('Tiba di '+islands[i].name)}
+function buyRod(i){if(coins<rods[i].price){toast('Koin tidak cukup');return}coins-=rods[i].price;rodLevel=i;update();openMenu('shop');toast('Rod berhasil dibeli!')}
+function buyPart(){if(parts>=4){toast('Semua komponen sudah lengkap');return}if(coins<250){toast('Koin tidak cukup');return}coins-=250;parts++;update();openMenu('shop');toast('Suku cadang dibeli ('+parts+'/4)')}
+function buildShip(){if(parts<4){toast('Komponen belum lengkap!');return}shipBuilt=true;toast('🚢 Kapal berhasil dirakit! Pulau lain terbuka.');closeMenu()}
+function saveOdds(){odds=fish.map((f,i)=>Math.max(0,Number(document.getElementById('od'+i).value)||0));if(odds.every(x=>x===0)){odds=[55,25,12,5,2.5,.5]}closeMenu();toast('Peluang RNG disimpan')}
+let keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape')closeMenu();if(e.key.toLowerCase()==='e')cast()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let joy={x:0,y:0};const stickEl=document.getElementById('stick'),knob=document.getElementById('knob');stickEl.addEventListener('pointerdown',e=>{stickEl.setPointerCapture(e.pointerId);moveJoy(e)});stickEl.addEventListener('pointermove',e=>{if(e.buttons)moveJoy(e)});function moveJoy(e){let r=stickEl.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),d=Math.hypot(x,y),s=Math.min(1,48/d);joy.x=x*s/48;joy.y=y*s/48;knob.style.transform=`translate(${joy.x*48}px,${joy.y*48}px)`}stickEl.addEventListener('pointerup',()=>{joy={x:0,y:0};knob.style.transform=''});
+let last=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min(.04,(now-last)/1000);last=now;let x=(keys.d?1:0)-(keys.a?1:0)+joy.x,z=(keys.s?1:0)-(keys.w?1:0)+joy.y;let len=Math.hypot(x,z);if(len){x/=len;z/=len;player.position.x+=x*8*dt;player.position.z+=z*8*dt;player.rotation.y=Math.atan2(x,z)}let target=new THREE.Vector3(player.position.x,player.position.y+4.2,player.position.z+8);camera.position.lerp(target,.09);camera.lookAt(player.position.x,1.2,player.position.z-2);water.position.x=player.position.x*.08;water.position.z=player.position.z*.08;renderer.render(scene,camera)}
+camera.position.set(0,5,16);requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});update();
+let bgmOn=false;function startBgm(){if(bgmOn)return;bgmOn=true;try{let c=window.ac||(window.ac=new AudioContext());let o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=110;g.gain.value=.012;o.connect(g);g.connect(c.destination);o.start();window.bgm=o}catch(e){}}document.addEventListener('pointerdown',startBgm,{once:true});
 }
-const sfx={cast:()=>tone(700,.4,'sine',.15,0,200),bite:()=>{tone(880,.1,'square',.1);tone(1320,.2,'square',.1,.12)},tap:()=>tone(420,.05,'square',.06),
-win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.15,i*.09)),fail:()=>tone(300,.5,'sawtooth',.1,0,90),
-coin:()=>{tone(988,.08,'square',.08);tone(1319,.25,'square',.08,.08)},
-laser:()=>{tone(80,2.8,'sawtooth',.12,0,1600);[0,.5,1,1.4,1.8,2.1,2.4].forEach(d=>tone(1800,.2,'square',.07,d,150));tone(60,1,'sawtooth',.25,2.8,30)}};
-
-/* dunia 3D */
-const R=new THREE.WebGLRenderer({antialias:true});$('game').prepend(R.domElement);R.setPixelRatio(Math.min(devicePixelRatio,2));
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.1,300),V=(a,b,c)=>new THREE.Vector3(a,b,c);
-scene.add(new THREE.HemisphereLight(0xffffff,0x445566,.8));
-const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(8,15,6);scene.add(sun);
-function mesh(geo,col,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:col,flatShading:true}));m.position.set(x,y,z);parent.add(m);return m}
-const B=(a,b,c)=>new THREE.BoxGeometry(a,b,c),C=(a,b,h,s=8)=>new THREE.CylinderGeometry(a,b,h,s),Sp=(r,s=8)=>new THREE.SphereGeometry(r,s,s);
-const sea=mesh(new THREE.PlaneGeometry(300,300,60,60),0,0,-.5,0);sea.rotation.x=-Math.PI/2;
-const me=new THREE.Group();scene.add(me);
-mesh(C(.35,.45,1),0xff6b4a,0,1.1,0,me);mesh(Sp(.35),0xf1b98e,0,1.95,0,me);mesh(C(0,.65,.35,10),0xe8c35a,0,2.3,0,me);
-const legs=[-.18,.18].map(x=>mesh(B(.22,.6,.25),0x25324a,x,.3,0,me));
-const rod=mesh(C(.03,.07,2.4),0,.4,1.8,.9,me);rod.rotation.x=.9;
-const tip=new THREE.Object3D();tip.position.y=1.2;rod.add(tip);
-const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(0,0,0)]),new THREE.LineBasicMaterial({color:0xffffff}));line.frustumCulled=false;scene.add(line);
-const bob=mesh(Sp(.18),0xff3030);
-const fg=new THREE.Group();scene.add(fg);
-const body=mesh(Sp(.6,12),0,0,0,0,fg);body.scale.set(.55,.75,1.5);
-const tail=mesh(C(0,.5,.7,4),0,0,0,-1.1,fg);tail.rotation.x=Math.PI/2;
-[-.28,.28].forEach(x=>mesh(Sp(.09),0x111111,x,.15,.6,fg));
-const beams=new THREE.Group();scene.add(beams);
-for(let i=0;i<13;i++){const p=new THREE.Group(),m=new THREE.Mesh(C(.12,.12,30,6),new THREE.MeshBasicMaterial({color:i%2?0x00f0ff:0xff2bd6,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));m.position.y=15;p.add(m);if(i===12){p.scale.set(6,1,6);m.material.color.set(0xffffff);m.material.opacity=.5}beams.add(p)}
-let world;
-function build(){
-  const I=ISL[S.isl];if(world)scene.remove(world);world=new THREE.Group();scene.add(world);
-  mesh(C(12,13,1.4,32),I.land,0,-.7,0,world);
-  [[6,-6],[8,2],[-8,3],[2,-9],[-2,8],[7,7]].forEach(([x,z],i)=>{
-    if(S.isl===0){mesh(C(.18,.28,3),0x8a5a30,x,1.5,z,world);for(let k=0;k<5;k++){const l=mesh(B(1.8,.08,.5),I.leaf,x+Math.cos(k*1.26)*.8,3,z+Math.sin(k*1.26)*.8,world);l.rotation.y=-k*1.26}}
-    else if(S.isl===1){mesh(C(.2,.2,.8),0x6a4a30,x,.4,z,world);mesh(C(0,1.2,1.6),I.leaf,x,1.5,z,world);mesh(C(0,.8,1.2),0xffffff,x,2.4,z,world)}
-    else{mesh(C(.4,1.4,1.4+i%3,6),0x2a2025,x,.8,z,world);mesh(Sp(.4,6),I.leaf,x,1.6+(i%3)/2,z,world)}});
-  mesh(B(3,2.2,2.6),0xb9784a,-5,1.1,-4,world);const roof=mesh(C(0,2.7,1.4,4),0xd63d3d,-5,2.9,-4,world);roof.rotation.y=Math.PI/4;
-  mesh(B(.8,1.4,.1),0x4a2b18,-5,.7,-2.68,world);mesh(B(1.8,.4,.1),0xffd34d,-5,1.85,-2.68,world);
-  scene.background=new THREE.Color(I.sky);scene.fog=new THREE.Fog(I.sky,30,90);sea.material.color.set(I.sea);
-}
-
-/* permainan */
-let st='idle',t=0,clock=0,prog=0,fish,auto=false,jx=0,jz=0,from=V(0,0,0),spot=V(0,0,0),dir=V(0,0,1);
-const say=m=>$('msg').textContent=m;
-const nearSea=()=>Math.hypot(me.position.x,me.position.z)>9;
-const weights=()=>T.map((r,i)=>r[2]*(i>1?RODS[S.rod][1]*ISL[S.isl].luck:1));
-function hud(){$('info').textContent=`${ISL[S.isl].name} | ${S.coin.toLocaleString('id')} koin | ${RODS[S.rod][0]}`;rod.material.color.set(RODS[S.rod][3])}
-function go(s){st=s;t=0;$('act').textContent=s==='idle'?'Lempar':s==='bite'||s==='reel'?'TARIK!':'Tunggu...'}
-function act(){
-  wake();
-  if(st==='idle'){
-    if(!nearSea())return say('Jalan dulu ke tepi pantai');
-    dir.set(me.position.x,0,me.position.z).normalize();me.rotation.y=Math.atan2(dir.x,dir.z);
-    spot.copy(dir).multiplyScalar(17);spot.y=-.4;go('cast');sfx.cast();say('Melempar kail...');
-  }else if(st==='bite'){go('reel');prog=.15;say('Ketuk terus untuk menarik!')}
-  else if(st==='reel'){prog+=1/T[fish.i][3];sfx.tap()}
-}
-function landed(){
-  const r=T[fish.i],c=S.col[fish.name]||{n:0,best:0,i:fish.i};
-  c.n++;c.best=Math.max(c.best,fish.kg);S.col[fish.name]=c;S.coin+=r[4];save();hud();sfx.coin();
-  go('show');say(`${r[0]}: ${fish.name}, ${fish.kg} kg (+${r[4]} koin)`);
-}
-function update(d){
-  clock+=d;t+=d;
-  let mx=jx,mz=jz;const ml=Math.hypot(mx,mz);
-  if(ml>.2&&st!=='laser'&&st!=='lift'&&$('panel').style.display!=='block'){
-    if(st!=='idle'){go('idle');say('Pancingan ditarik karena kamu berjalan')}
-    const p=me.position;p.x+=mx/Math.max(1,ml)*6*d;p.z+=mz/Math.max(1,ml)*6*d;me.rotation.y=Math.atan2(mx,mz);
-    const r=Math.hypot(p.x,p.z);if(r>11.5){p.x*=11.5/r;p.z*=11.5/r}
-    const sx=p.x+5,sz=p.z+4,sd=Math.hypot(sx,sz);if(sd<2.2){p.x=-5+sx/sd*2.2;p.z=-4+sz/sd*2.2}
-    legs.forEach((l,i)=>l.position.z=Math.sin(clock*12+i*3.14)*.2);
-  }
-  $('bShop').hidden=Math.hypot(me.position.x+5,me.position.z+4)>3.8;
-  if(st==='idle'&&auto&&t>.5&&nearSea()&&ml<=.2)act();
-  if(st==='cast'&&t>.7){go('wait');t=-Math.random()*2.5;say('Menunggu ikan...')}
-  else if(st==='wait'&&t>1){
-    const w=weights();let n=Math.random()*w.reduce((a,b)=>a+b),i=0;while(i<6&&n>w[i])n-=w[i++];
-    fish={i,name:ISL[S.isl].fish[i],kg:+((.2+Math.random())*(i+1)**2).toFixed(1)};
-    go('bite');sfx.bite();say(`${T[i][0]} menyambar! Tarik sekarang`);
-  }else if(st==='bite'){if(auto&&t>.8)act();else if(t>3){go('idle');sfx.fail();say('Terlambat, ikannya kabur')}}
-  else if(st==='reel'){
-    prog+=(auto?.5:-.1)*d;
-    if(prog>=1){if(fish.i===6){go('laser');sfx.laser();say('SECRET! Sesuatu yang besar muncul...')}else{go('lift');sfx.win()}}
-    else if(prog<=0||(!auto&&t>10)){go('idle');sfx.fail();say('Ikannya lepas. Ketuk lebih cepat')}
-  }else if(st==='laser'&&t>3.2){go('lift');sfx.win()}
-  else if(st==='lift'&&t>1.2)landed();
-  else if(st==='show'&&t>(fish.i>4?3:1.6))go('idle');
-}
-function draw(){
-  const p=me.position,fishing=st!=='idle',laser=st==='laser';
-  const a=sea.geometry.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,Math.sin(a.getX(i)*.4+clock*2)*.12+Math.cos(a.getY(i)*.5+clock)*.1);a.needsUpdate=true;
-  rod.rotation.x=st==='reel'||laser?.4+Math.sin(clock*30)*.08:.9;
-  me.updateMatrixWorld(true);const tp=tip.getWorldPosition(V(0,0,0));
-  from.copy(p);from.y=2;
-  bob.visible=line.visible=['cast','wait','bite','reel','laser'].includes(st);
-  if(st==='cast'){const k=Math.min(1,t/.7);bob.position.lerpVectors(tp,spot,k);bob.position.y+=Math.sin(k*3.14)*3}
-  else if(fishing){bob.position.copy(spot);bob.position.y+=Math.sin(clock*3)*.08-(st==='bite'?.15+Math.sin(clock*25)*.1:0);
-    if(st==='reel')bob.position.lerp(from,Math.min(1,prog)*.35).setY(-.4)}
-  fg.visible=st==='lift'||st==='show';
-  if(fg.visible){
-    const k=st==='show'?1:Math.min(1,t/1.2),end=p.clone().addScaledVector(dir,2).setY(2.8);
-    fg.position.lerpVectors(spot,end,k);fg.position.y+=Math.sin(k*3.14)*5;
-    fg.scale.setScalar(.6+fish.i*.25);fg.rotation.y=clock*2;
-    body.material.color.set(T[fish.i][1]);tail.material.color.set(T[fish.i][1]);
-  }
-  line.geometry.setFromPoints([tp,fg.visible?fg.position:bob.position]);if(st==='lift')line.visible=true;
-  beams.visible=laser;
-  if(laser){beams.position.copy(spot);beams.children.forEach((b,i)=>{b.scale.y=Math.min(1,t/1.2);if(i<12){b.rotation.set(0,i*.52+clock*2,.35+Math.sin(clock*3+i)*.3,'YXZ')}else b.scale.x=b.scale.z=t>1.5?(t-1.5)*8:.5})}
-  const I=ISL[S.isl];scene.background.set(laser?0x080020:I.sky);scene.fog.color.copy(scene.background);
-  const goal=fishing?p.clone().addScaledVector(dir,-11).setY(8):V(p.x,10,p.z+13);
-  cam.position.lerp(goal,.08);
-  if(laser)cam.position.add(V((Math.random()-.5)*.25,(Math.random()-.5)*.25,0));
-  cam.lookAt(fishing?p.clone().addScaledVector(dir,5).setY(1):V(p.x,1,p.z));
-  const show=['bite','reel','lift','show'].includes(st),bg=$('bang');bg.style.display=show?'block':'none';
-  if(show){const q=V(p.x,3,p.z).project(cam),r=T[fish.i];bg.style.left=(q.x+1)/2*innerWidth+'px';bg.style.top=Math.max(130,(1-q.y)/2*$('game').clientHeight)+'px';bg.style.color=r[1];
-    bg.innerHTML=(st==='show'?`${r[0]}<br>${fish.name}`:`${r[0]}<b>!</b>`)}
-  $('bar').style.display=st==='reel'?'block':'none';$('fill').style.width=Math.min(1,prog)*100+'%';
-  R.render(scene,cam);
-}
-
-/* menu */
-let tab;
-function open(k){
-  tab=k;wake();let h='';const it=(a,b)=>`<div class="it"><span>${a}</span>${b}</div>`;
-  if(k==='map')h='<h2>Peta</h2>'+ISL.map((I,i)=>it(`<b>${I.name}</b><br>Hoki x${I.luck}, ikan khas ${I.fish[6]}`,`<button data-i="${i}" ${i===S.isl?'disabled':''}>${i===S.isl?'Di sini':'Kunjungi'}</button>`)).join('');
-  if(k==='shop')h=`<h2>Toko joran</h2><p>${S.coin.toLocaleString('id')} koin</p>`+RODS.map((r,i)=>{const o=S.own.includes(i);return it(`<b>${r[0]}</b><br>Hoki x${r[1]}`,`<button data-r="${i}" ${i===S.rod||(!o&&S.coin<r[2])?'disabled':''}>${i===S.rod?'Dipakai':o?'Pakai':'Beli '+r[2].toLocaleString('id')}</button>`)}).join('');
-  if(k==='bag'){const c=Object.entries(S.col).sort((a,b)=>b[1].i-a[1].i),w=weights(),s=w.reduce((a,b)=>a+b);
-    h='<h2>Koleksi ikan</h2>'+(c.map(([n,v])=>it(`<b style="color:${T[v.i][1]}">●</b> ${n} x${v.n}`,`${v.best} kg`)).join('')||'<p>Belum ada ikan. Lempar kailmu.</p>')+'<h2>Peluang di sini</h2>'+T.map((r,i)=>it(r[0],(w[i]/s*100).toFixed(2)+'%')).join('')}
-  $('panel').innerHTML=h+'<button data-x="1">Tutup</button>';$('panel').style.display='block';
-}
-const close=()=>$('panel').style.display='none';
-$('panel').onclick=e=>{
-  const d=e.target.dataset;
-  if(d.x)close();
-  if(d.i){S.isl=+d.i;save();build();go('idle');me.position.set(0,0,3);cam.position.set(0,10,16);hud();close();say('Sampai di '+ISL[S.isl].name)}
-  if(d.r){const i=+d.r;if(!S.own.includes(i)){if(S.coin<RODS[i][2])return;S.coin-=RODS[i][2];S.own.push(i);sfx.coin()}S.rod=i;save();hud();open('shop')}
-};
-$('bMap').onclick=()=>open('map');$('bBag').onclick=()=>open('bag');$('bShop').onclick=()=>open('shop');
-$('bSnd').onclick=()=>{wake();snd=!snd;$('bSnd').textContent='Suara: '+(snd?'nyala':'mati')};
-$('act').onclick=act;
-$('auto').onclick=()=>{wake();auto=!auto;$('auto').textContent='Auto: '+(auto?'nyala':'mati');$('auto').classList.toggle('on',auto)};
-const joy=$('joy');
-function move(e){const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45;const l=Math.max(1,Math.hypot(x,y));jx=x/l;jz=y/l;$('knob').style.transform=`translate(${jx*38}px,${jz*38}px)`}
-const stop=()=>{jx=jz=0;$('knob').style.transform=''};
-joy.onpointerdown=e=>{wake();joy.setPointerCapture(e.pointerId);move(e)};
-joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))move(e)};joy.onpointerup=joy.onpointercancel=stop;
-const keys={};
-function key(){const k=(a,b)=>keys[a]||keys[b]?1:0;jx=k('d','arrowright')-k('a','arrowleft');jz=k('s','arrowdown')-k('w','arrowup')}
-onkeydown=e=>{const k=e.key.toLowerCase();if(k===' '){e.preventDefault();if(!e.repeat)act()}else{keys[k]=1;key()}};
-onkeyup=e=>{keys[e.key.toLowerCase()]=0;key()};
-function size(){const w=$('game').clientWidth,h=$('game').clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?65:50;cam.updateProjectionMatrix()}
-onresize=size;size();build();hud();me.position.set(0,0,3);cam.position.set(0,10,16);
-let last=0;
-function loop(n){const d=Math.min(.05,(n-last)/1000||0);last=n;update(d);draw();requestAnimationFrame(loop)}
-requestAnimationFrame(loop);
 </script>
-</body>
-</html>
+</body></html>
